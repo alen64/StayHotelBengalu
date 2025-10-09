@@ -29,20 +29,32 @@ class Customers extends React.Component {
             enterstreet: '',
             enterpincode: '',
             date: new Date(),
-            showPicker:false,
-            Date:new Date(),
-            picker:false,
-            freebeds:[],
-            filterfloors:[],
-            value:null,
-            froom:[],
-            val:null,
-            fbed:[],
-            v:null, 
-            amount:'',
-            bankd:[],
+            showPicker: false,
+            Date: new Date(),
+            picker: false,
+            freebeds: [],
+            filterfloors: [],
+            value: null,
+            froom: [],
+            val: null,
+            fbed: [],
+            v: null,
+            amount: '',
+            bankd: [],
 
-        
+            showpop: false,
+            open: false,
+            joindate: new Date(),
+            frbeds:[],
+            litfloor:[],
+            cvalue:null,
+            litroom:[],
+            cval:null,
+            litbed:[],
+            cbed:[],
+
+            advance:'',
+            rental:'',
         }
 
 
@@ -53,11 +65,14 @@ class Customers extends React.Component {
         this.onpincode = this.onpincode.bind(this)
         this.button = this.button.bind(this)
         this.addclick = this.addclick.bind(this)
-        this.amounts=this.amounts.bind(this)
-        this.clickenter=this.clickenter.bind(this)
+        this.amounts = this.amounts.bind(this)
+        this.clickenter = this.clickenter.bind(this)
+
+        this.checkin = this.checkin.bind(this)
+        this.advanceamount=this.advanceamount.bind(this)
+        this.rentalamount=this.rentalamount.bind(this)
+        this.checkinenter=this.checkinenter.bind(this)
     }
-
-
 
     click() {
         this.setState({ showPopup: true })
@@ -84,8 +99,8 @@ class Customers extends React.Component {
         this.setState({ Popup: true })
     }
 
-    amounts(value){
-        this.setState({amount:value})
+    amounts(value) {
+        this.setState({ amount: value })
     }
 
     button() {
@@ -179,103 +194,226 @@ class Customers extends React.Component {
         }
     }
 
+    advanceamount(value){
+        this.setState({advance:value})
+    }
 
-    onConfirm(dater){
+    rentalamount(value){
+        this.setState({rental:value})
+    }
+
+
+    onConfirm(dater) {
         console.log(dater)
         // const finalDate = date + "-" + month + "-" + year;
         //     console.log(finalDate) //dd-MM-yyyy
-        axios.get( BASE_URL + '/v2/bed/initialize/' + this.context.hostelid, {
+        axios.get(BASE_URL + '/v2/bed/initialize/' + this.context.hostelid, {
             headers: {
                 Authorization: 'Bearer ' + this.context.tokenlog
             },
             params: {
                 joiningDate: dater
             }
-        }).then(res=>{
+        }).then(res => {
             console.log(res)
-            this.setState({freebeds:res.data.listBeds})
-            this.setState({bankd:res.data.bankDetails})
+            this.setState({ freebeds: res.data.listBeds })
+            this.setState({ bankd: res.data.bankDetails })
 
             let floorMap = new Map();
 
             const filteredFloors = res.data.listBeds.map(item => {
                 if (!floorMap.has(item.floorId)) {
                     floorMap.set(item.floorId)
-
-                    return {label: item.floorName, value: item.floorId}
+                    return { label: item.floorName, value: item.floorId }
                 }
-
             })
             console.log(filteredFloors)
-            this.setState({filterfloors:filteredFloors})
-           
+            this.setState({ filterfloors: filteredFloors })
+
             console.log(res.data.listBeds)
-            
+        }).catch(error => {
+            console.log(error.response)
+            console.log(error.message)
+        })
+    }
+
+    onChange(room) {
+        // console.log(room)
+        console.log(this.state.freebeds)
+
+        const r = this.state.freebeds.filter((item) => {
+            // console.log(item)
+            return item.floorId == room
+        })
+        console.log(r)
+
+        let roomMap = new Map()
+
+        const data = r.map(i => {
+            if (!roomMap.has(i.roomId)) {
+                roomMap.set(i.roomId)
+
+                return { label: i.roomName, value: i.roomId }
+            }
+        })
+        this.setState({ froom: data })
+    }
+
+    rooms(beds) {
+        console.log(beds)
+
+        const re = this.state.freebeds.filter((it => {
+            return it.roomId == beds
+        }))
+        console.log(re)
+        const dat = re.map(item => {
+            return { label: item.bedName, value: item.bedId }
+        })
+        this.setState({ fbed: dat })
+    }
+
+    clickenter() {
+
+        const data = {
+            joiningDate: this.state.Date,
+            bookingDate: this.state.date,
+            bookingAmount: this.state.amount,
+            floorId: this.state.value,
+            roomId: this.state.val,
+            bedId: this.state.v,
+            customerId: this.props.route.params.customerid,
+            bankId: this.state.bankd[0].bankId,
+        }
+        axios.post(BASE_URL + '/v2/customers/booking/' + this.context.hostelid, data, {
+            headers: {
+                Authorization: 'Bearer ' + this.context.tokenlog
+            }
+        }).then(response => {
+            console.log(response)
+        }).catch(error => {
+            console.log(error.response)
+        })
+    }
+
+    checkin() {
+        this.setState({ showpop: true })
+
+         axios.get( BASE_URL + '/v2/bookings/initialize-check-in/'+ this.context.hostelid + "/" + this.props.route.params.customerid, {
+            headers: {
+                Authorization: 'Bearer ' + this.context.tokenlog
+            }
+        }).then(re=>{
+            console.log(re)
+        }).catch(error=>{
+            console.log(error)
+        })
+    }
+
+    checkdate(d){
+        console.log(d)
+
+        axios.get( BASE_URL + '/v2/bed/initialize/' + this.context.hostelid, {
+            headers: {
+                Authorization: 'Bearer ' + this.context.tokenlog
+            },
+            params: {
+                joiningDate: d
+            }
+        }).then(res=>{
+            console.log(res)
+            this.setState({frbeds:res.data.listBeds})
+
+            let floorm=new Map();
+
+            const lit= []
+             res.data.listBeds.map(item=>{
+                if(!floorm.has(item.floorId)){
+                    floorm.set( item.floorId)
+                    lit.push( {label: item.floorName, value:item.floorId})
+                    return {label: item.floorName, value:item.floorId}
+                }                   
+            })
+            console.log(lit)
+            this.setState({litfloor:lit})  
+            console.log(this.state.frbeds)
+          
+        }).catch(error=>{
+            console.log(error)
+        })
+    }
+
+    
+
+    flor(rooms){
+        console.log(rooms)
+
+        const roomss=this.state.frbeds.filter(item=>{
+            return item.floorId==rooms
+        })
+        console.log(roomss)
+
+        let rmap=new Map();
+
+        const lid= []
+        roomss.map(i=>{
+            if(!rmap.has(i.roomId)){
+                rmap.set(i.roomId)
+
+                lid.push( {label: i.roomName, value:i.roomId})
+                return {label: i.roomName, value:i.roomId}
+            }
+        })
+        console.log(lid)
+        this.setState({litroom:lid})
+    }
+
+    bedd(b){
+
+        const beddss=this.state.frbeds.filter(item=>{
+            return item.roomId==b
+        })
+        console.log(beddss)
+         
+        let bmap=new Map();
+
+        const lidd=beddss.map(item=>{
+            return{label:item.bedName, value:item.bedId}
+        })
+        this.setState({litbed:lidd})
+    }
+
+    checkinenter(){
+
+        const checkindetails={
+            hostelId:this.context.hostelid,
+            floorId:this.state.cvalue,
+            bedId:this.state.cbed,
+            roomId:this.state.cval,
+            joiningDate:this.state.joindate,
+            advanceAmount:this.state.advance,
+            rentalAmount:this.state.rental,
+            stayType:"long",
+            deductions:[
+                {
+                    type:"Maintain",
+                    amount:100.0
+                }
+            ]
+        }
+        console.log(checkindetails)
+        axios.post( BASE_URL + '/v2/customers/check-in/' + this.props.route.params.customerid, checkindetails, {
+                headers: {
+                    Authorization: 'Bearer ' + this.context.tokenlog
+                }
+        }).then(response=>{
+            console.log(response)
         }).catch(error=>{
             console.log(error.response)
             console.log(error.message)
         })
     }
 
-    onChange(room){
-        // console.log(room)
-        console.log(this.state.freebeds)
 
-       const r= this.state.freebeds.filter((item)=>{
-            // console.log(item)
-            return item.floorId==room
-        })
-         console.log(r)
-
-        let roomMap= new Map()
-
-        const data=r.map(i=>{          
-            if(!roomMap.has(i.roomId)){
-                roomMap.set(i.roomId)
-
-                return{label:i.roomName, value:i.roomId}
-            }          
-        })     
-        this.setState({froom:data})
-    }
-
-    rooms(beds){
-        console.log(beds)
-
-        const re=this.state.freebeds.filter((it=>{
-            return it.roomId==beds
-        }))
-        console.log(re)
-        const dat=re.map(item=>{
-            return{label:item.bedName, value:item.bedId}
-        })
-        this.setState({fbed:dat})
-    }
-
-    clickenter(){
-
-        const data={
-            joiningDate:  this.state.Date,
-            bookingDate:  this.state.date,
-            bookingAmount:this.state.amount,
-            floorId:this.state.value,
-            roomId:this.state.val,
-            bedId:this.state.v,
-            customerId:this.props.route.params.customerid,
-            bankId:this.state.bankd[0].bankId,
-        }
-        axios.post( BASE_URL + '/v2/customers/booking/' + this.context.hostelid, data, {
-            headers: {
-                Authorization: 'Bearer ' + this.context.tokenlog
-            }
-        }).then(response=>{
-            console.log(response)
-        }).catch(error=>{
-            console.log(error.response)
-        })
-    }
-
-    
     componentDidMount() {
         console.log(this.props.route.params.customerid)
         axios.get(BASE_URL + '/v2/customers/details/' + this.props.route.params.customerid, {
@@ -286,9 +424,11 @@ class Customers extends React.Component {
         }).then(r => {
             console.log(r)
             this.setState({ Customers: r.data })
-            
+
         })
     }
+
+    
 
     render() {
         console.log(this.state.Customers)
@@ -296,37 +436,37 @@ class Customers extends React.Component {
             <View style={style.edit}>
                 <View style={style.containter1}>
                     <View>
-                        <Text>firstName</Text>
-                        <Text>{this.state.Customers.firstName}</Text>
+                        <Text style={{ fontSize: 15 }}>FirstName</Text>
+                        <Text style={{ fontSize: 14, marginTop: 5 }}>{this.state.Customers.firstName}</Text>
                     </View>
                     <View>
-                        <Text>mobileNo</Text>
-                        <Text>{this.state.Customers.mobileNo}</Text>
+                        <Text style={{ fontSize: 15 }}>MobileNo</Text>
+                        <Text style={{ fontSize: 14, marginTop: 5 }}>{this.state.Customers.mobileNo}</Text>
                     </View>
 
                 </View>
-                <View>
-                    <Text>emailid</Text>
-                    {this.state.Customers.emailId ? <Text>{this.state.Customers.emailId}</Text> : <Text>N/A</Text>}
+                <View style={{ marginTop: 10 }}>
+                    <Text style={{ fontSize: 15 }}>Emailid</Text>
+                    {this.state.Customers.emailId ? <Text style={{ fontSize: 14, marginTop: 5 }}>{this.state.Customers.emailId}</Text> : <Text>N/A</Text>}
                 </View>
             </View>
 
             <View style={style.mainview1}>
                 <View>
-                    <Text>Stay details</Text>
+                    <Text style={{ fontSize: 16, fontWeight: '500' }}>Stay details</Text>
                 </View>
                 <View style={style.containter1}>
                     <View>
-                        <Text>Bed</Text>
+                        <Text style={{ fontSize: 15 }}>Bed</Text>
                         {this.state.Customers && this.state.Customers.hostelInfo ? <Text>{this.state.Customers.hostelInfo.bedName}</Text> : null}
                     </View>
 
                     <View>
-                        <Text>Floor</Text>
+                        <Text style={{ fontSize: 15 }}> Floor</Text>
                         {this.state.Customers && this.state.Customers.hostelInfo ? <Text>{this.state.Customers.hostelInfo.floorName}</Text> : null}
                     </View>
                     <View>
-                        <Text>Joined Date</Text>
+                        <Text style={{ fontSize: 15 }}>Joined Date</Text>
                         {this.state.Customers && this.state.Customers.hostelInfo ? <Text>{this.state.Customers.hostelInfo.joiningDate}</Text> : null}
                     </View>
 
@@ -361,23 +501,23 @@ class Customers extends React.Component {
                 </View>
             </View>
             {
-                this.state.showPopup && <View style={{ width: '100%', height: '100%', position: 'absolute', flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#dbdbdbC7', zIndex:100 }}>
-                    <View style={{ width: 300, height: 300, backgroundColor: 'white', borderColor: 'black', borderWidth: 2, borderRadius: 5 }}>
+                this.state.showPopup && <View style={{ width: '100%', height: '100%', position: 'absolute', flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#dbdbdbC7', zIndex: 100 }}>
+                    <View style={{ width: 350, backgroundColor: 'white', borderColor: 'black', borderWidth: 1, borderRadius: 5, padding: 20 }}>
                         <View>
                             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                                <Text>Edit Address</Text>
-                                <TouchableHighlight onPress={this.onclick}>
+                                <Text style={{ fontWeight: '500', fontSize: 18 }}>Edit Address</Text>
+                                <TouchableHighlight onPress={this.onclick} style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1, justifyContent: 'center', alignItems: 'center' }}>
                                     <Text>x</Text>
                                 </TouchableHighlight>
                             </View>
 
-                            <Text>House No</Text>
+                            <Text style={{ fontSize: 15 }}>House No</Text>
                             <TextInput value={this.state.HouseNo} placeholder="Enter House No" onChangeText={this.onhouse} style={{ borderColor: 'black', borderWidth: 1, borderRadius: 5, margin: 10 }} />
 
-                            <Text>Street Name</Text>
+                            <Text style={{ fontSize: 15 }}>Street Name</Text>
                             <TextInput value={this.state.Street} placeholder="Enter Street" onChangeText={this.onstreet} style={{ borderColor: 'black', borderWidth: 1, borderRadius: 5, margin: 10 }} />
 
-                            <Text>Pincode</Text>
+                            <Text style={{ fontSize: 15 }}>Pincode</Text>
                             <TextInput value={this.state.Pincode} placeholder="Enter pincode" onChangeText={this.onpincode} style={{ borderColor: 'black', borderWidth: 1, borderRadius: 5, margin: 10 }} />
 
                             <TouchableHighlight onPress={this.button}>
@@ -388,102 +528,180 @@ class Customers extends React.Component {
                 </View>
             }
 
-            <View style={{ borderColor: 'blue', borderWidth: 1, padding: 10, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', position:'relative', zIndex:0 }}>
+            <View style={{ borderColor: 'blue', borderWidth: 1, padding: 10, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', position: 'relative', zIndex: 0 }}>
                 <Text>Add booking</Text>
                 <TouchableHighlight onPress={this.addclick} style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1, justifyContent: 'center', alignItems: 'center', marginRight: 10 }}>
                     <Text>+</Text>
                 </TouchableHighlight>
             </View>
 
-           
-            {this.state.Popup && <View style={{ position: 'absolute', width: '100%', height: '100%', backgroundColor: '#dbdbdbC7', flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+
+            {this.state.Popup && <View style={{ position: 'absolute', width: '100%', height: '100%', backgroundColor: '#dbdbdbC7', flex: 1, justifyContent: 'center', alignItems: 'center', zIndex:100}}>
                 <View style={{ width: 400, backgroundColor: '#ffffff', borderWidth: 1, borderRadius: 5 }}>
                     <Text>Joining date</Text>
-                    <TextInput placeholder="Date" 
-                     value={this.state.Date ? this.state.Date.toDateString() : ''}
-                      onFocus={()=>this.setState({picker:true})}/> 
+                    <TextInput placeholder="Date"
+                        value={this.state.Date ? this.state.Date.toDateString() : ''}
+                        onFocus={() => this.setState({ picker: true })} />
 
-                      <DatePicker
-                    modal={true}
-                    open={this.state.picker}
-                    date={this.state.Date}
-                    mode="date"
-                   
-                        onConfirm={(date) =>{    
+                    <DatePicker
+                        modal={true}
+                        open={this.state.picker}
+                        date={this.state.Date}
+                        mode="date"
+
+                        onConfirm={(date) => {
                             console.log(date)
                             console.log("entered")
-                            this.setState({Date : date, picker:false})
+                            this.setState({ Date: date, picker: false })
                         }}
-                        onCancel={()=>this.setState({picker:false})}
-                        />  
+                        onCancel={() => this.setState({ picker: false })}
+                    />
 
                     <Text>Booking date</Text>
                     <TextInput placeholder="Select date"
-                      value={this.state.date ? this.state.date.toDateString() : ''}
-                      onFocus={()=>this.setState({showPicker:true})}/>                        
-                     
+                        value={this.state.date ? this.state.date.toDateString() : ''}
+                        onFocus={() => this.setState({ showPicker: true })} />
+
 
                     <DatePicker
-                    modal={true}
-                    open={this.state.showPicker}
-                    date={this.state.date}
-                    mode="date"
-                    onConfirm={(d1) =>{  
-                        this.onConfirm(d1.getDate()+"/"+ d1.getMonth()+ "/" + d1.getFullYear())
+                        modal={true}
+                        open={this.state.showPicker}
+                        date={this.state.date}
+                        mode="date"
+                        onConfirm={(d1) => {
+                            this.onConfirm(d1.getDate() + "/" + d1.getMonth() + "/" + d1.getFullYear())
                             console.log(d1.getMonth())
-                            this.setState({date: d1, showPicker:false})
+                            this.setState({ date: d1, showPicker: false })
                         }}
-                        onCancel={()=>this.setState({showPicker:false})}
-                        />  
+                        onCancel={() => this.setState({ showPicker: false })}
+                    />
 
                     <Text> Booking Amount</Text>
-                    <TextInput value={this.state.amount} placeholder="Enter amount" onChangeText={this.amounts}/>
+                    <TextInput value={this.state.amount} placeholder="Enter amount" onChangeText={this.amounts} />
 
                     <Text>Floor id</Text>
-                    <Dropdown 
-                    
-                    data={this.state.filterfloors}
-                    placeholder="Select floor" 
-                     labelField="label"
-                     valueField="value"
-                     value={this.state.value}
-                        
-                        onChange={item => {                         
-                            this.setState({value: item.value});
-                             this.onChange(item.value)
+                    <Dropdown
+                        data={this.state.filterfloors}
+                        placeholder="Select floor"
+                        labelField="label"
+                        valueField="value"
+                        value={this.state.value}
+
+                        onChange={item => {
+                            this.setState({ value: item.value });
+                            this.onChange(item.value)
                         }} />
 
                     <Text>Room id</Text>
-                    <Dropdown 
-                    data={this.state.froom}
-                    placeholder="Select room"
-                    labelField="label"
-                    valueField="value"
-                    value={this.state.val}
-                    onChange={item=>{
-                        this.rooms(item.value)
-                        this.setState({val:item.value})
-                    }}
+                    <Dropdown
+                        data={this.state.froom}
+                        placeholder="Select room"
+                        labelField="label"
+                        valueField="value"
+                        value={this.state.val}
+                        onChange={item => {
+                            this.rooms(item.value)
+                            this.setState({ val: item.value })
+                        }}
                     />
 
                     <Text>Bed id</Text>
-                    <Dropdown 
-                    data={this.state.fbed}
-                    placeholder="Select bed"
-                    labelField="label"
-                    valueField="value"
-                    value={this.state.v}
-                    onChange={item=>{
-                        this.setState({v:item.value})
-                    }}/>
+                    <Dropdown
+                        data={this.state.fbed}
+                        placeholder="Select bed"
+                        labelField="label"
+                        valueField="value"
+                        value={this.state.v}
+                        onChange={item => {
+                            this.setState({ v: item.value })
+                            
+                        }} />
 
-                    <TouchableHighlight onPress={this.clickenter} style={{marginTop:10, margin:10, borderRadius:5, borderWidth:1}}>
+                    <TouchableHighlight onPress={this.clickenter} style={{ marginTop: 10, margin: 10, borderRadius: 5, borderWidth: 1 }}>
                         <Text>Enter</Text>
                     </TouchableHighlight>
 
-                    
+
                 </View>
             </View>}
+
+            <View style={{ borderColor: 'blue', borderWidth: 1, padding: 10, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', position: 'relative', zIndex: 0 }}>
+                <Text>Customer check-in</Text>
+                <TouchableHighlight onPress={this.checkin} style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1, justifyContent: 'center', alignItems: 'center', marginRight: 10 }}>
+                    <Text>+</Text>
+                </TouchableHighlight>
+            </View>
+            {
+                this.state.showpop && <View style={{ position: 'absolute', backgroundColor: 'grey', width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}>
+                    <View style={{ width: 400, borderRadius: 5, borderWidth: 1, backgroundColor: '#ffffff', paddingTop: 15, paddingLeft: 10 }}>
+                        <Text>Tenant Check-in</Text>
+                        <Text>Joining Date</Text>
+                        <TextInput placeholder="Select date" value={this.state.joindate ? this.state.joindate.toDateString() : ''}
+                            onFocus={() => this.setState({ open: true })}
+                        />
+                        <DatePicker
+                            modal={true}
+                            open={this.state.open}
+                            date={this.state.joindate}
+                            mode="date"
+                            onConfirm={(date) => {
+                                this.setState({ joindate: date, open: false })
+                                this.checkdate(date.getDate() + "/" + date.getMonth() + "/" + date.getFullYear())
+                            }}
+                            onCancel={() => { this.setState({ open: false }) }}
+                        />
+
+                        <Text>Floor name</Text>
+                        <Dropdown data={this.state.litfloor}
+                        placeholder="Select floor"
+                        labelField="label"
+                        valueField="value"
+                        value={this.state.cvalue}
+
+                        onChange={item=>{
+                            this.setState({cvalue:item.value})
+                            this.flor(item.value)
+                        }}
+                        />
+                        
+                        
+                        <Text>Room Name</Text>
+                        <Dropdown data={this.state.litroom}
+                        placeholder="Select room"
+                        labelField="label"
+                        valueField="value"
+                        value={this.state.cval}
+                        onChange={item=>{
+                            this.setState({cval:item.value})
+                            this.bedd(item.value)
+                        }}
+                        />
+
+                        <Text>Bed</Text>
+                        <Dropdown data={this.state.litbed}
+                        placeholder="Select bed"
+                        labelField="label"
+                        valueField="value"
+                        value={this.state.cbed}
+                        onChange={it=>{
+                            this.setState({cbed:it.value})
+                        }}
+                        />
+
+                        <Text>Advance amount</Text>
+                        <TextInput value={this.state.advance} placeholder="Enter amount" onChangeText={this.advanceamount}/>
+
+                        <Text>Rental amount</Text>
+                        <TextInput value={this.state.rental} placeholder="Enter amount" onChangeText={this.rentalamount}/>
+
+                        <TouchableHighlight onPress={this.checkinenter}>
+                            <Text>Enter</Text>
+                        </TouchableHighlight>
+
+
+                    </View>
+                </View>
+            }
         </View>
     }
 
@@ -503,7 +721,7 @@ const style = StyleSheet.create({
         paddingTop: 10,
         position: 'relative',
         flex: 1,
-        backgroundColor:'#ffffff'
+        backgroundColor: '#ffffff'
     },
     mainview1: {
         marginTop: 10,

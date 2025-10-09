@@ -219,7 +219,7 @@ function Users(props) {
 
             <View style={{ flexDirection: 'column', width: '100%', marginTop: 10, zIndex:0 }}>
                 {
-                    users.map(i => {
+                    users && users.map(i =>{
                         console.log(i)
                         return <View key={i.roleId} style={{ flexDirection: 'row', width: '100%', paddingTop:10 }}>
                             <View style={{ paddingLeft: 20}}>

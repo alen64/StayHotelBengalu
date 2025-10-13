@@ -102,6 +102,7 @@ function Role(Props) {
         let list=rolepermission.filter((item)=>{
             return item.moduleId == id
         })
+        
 
         if(tag == 'add' && list){
             console.log(tag)

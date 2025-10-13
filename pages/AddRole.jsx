@@ -168,7 +168,7 @@ function AddRole(Props) {
            if(tag == "read"){
             console.log(tag)
                if(list[0].canRead == true){
-                let t={...list[0], canRead:false}
+                let t={...list[0], canRead:false, canUpdate:false}
                 const map= permissionList.map(item=>{
                     if(item.moduleId == id){
                         return t;
@@ -205,7 +205,7 @@ function AddRole(Props) {
                }
                else{
                 if(list[0].canUpdate == false){
-                let t={...list[0], canUpdate:true}
+                let t={...list[0], canUpdate:true, canRead:true}
                 const m= permissionList.map(item=>{
                     if(item.moduleId == id){
                         return t;
@@ -256,7 +256,7 @@ function AddRole(Props) {
                 setPermissionList([...permissionList, read])
             }
             if(tag == "edit"){
-                let edit={...temp, canUpdate:true}
+                let edit={...temp, canUpdate:true, canRead:true}
                 setPermissionList([...permissionList, edit])
             }
              if(tag == "delete"){
@@ -310,7 +310,7 @@ function AddRole(Props) {
                             {
                                 module.map(i => {
                                     const permission = permissionList.filter(item => item.moduleId == i.id)
-                                    // console.log(permission)
+                                    console.log(permission)
 
                                     return <View style={{ flexDirection: 'row',padding:5 }} key={i.id}>
                                         <View key={i.id} style={{ width: '40%' }} >

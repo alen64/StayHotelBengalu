@@ -404,9 +404,7 @@
         },
         textr: {
             padding: 20,
-            // height:100,
-            
-            
+            // height:100,      
         },
         bed: {
             borderWidth: 5,
